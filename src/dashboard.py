@@ -12,30 +12,47 @@ video.
 import streamlit as st
 import pandas as pd
 import joblib
+import os
 import requests
 from features import FEATURE_COLUMNS
 from decision_engine import decide
 from explainability import explain_transaction
 
-API_URL = "http://127.0.0.1:8000"
+# API_URL comes from an environment variable so this works both locally
+# (defaults to localhost) and when deployed (set API_URL to your deployed
+# backend's URL, e.g. https://your-api.onrender.com)
+API_URL = os.environ.get("API_URL", "http://127.0.0.1:8000")
+try:
+    API_URL = st.secrets.get("API_URL", API_URL)
+except Exception:
+    pass  # no secrets.toml locally (normal when running on your own machine)
 
 st.set_page_config(page_title="Fraud-Spike Detector", layout="wide")
 
 st.title("🛡️ Fraud-Spike Detector")
 st.caption("AI Risk Manager — Razorpay AI Buildathon")
 
+# Build paths relative to this file's location, not the current working
+# directory -- Streamlit Cloud runs the app from the repo root, while
+# running `streamlit run dashboard.py` locally from inside src/ has a
+# different working directory. This makes both work.
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.path.join(BASE_DIR, "..", "models")
+DATA_DIR = os.path.join(BASE_DIR, "..", "data")
+OUTPUTS_DIR = os.path.join(BASE_DIR, "..", "outputs")
+
 
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load("../models/mlp_model.pkl")
-    scaler = joblib.load("../models/mlp_scaler.pkl")
-    stats = joblib.load("../models/feature_stats.pkl")
+    model = joblib.load(os.path.join(MODELS_DIR, "mlp_model.pkl"))
+    scaler = joblib.load(os.path.join(MODELS_DIR, "mlp_scaler.pkl"))
+    stats = joblib.load(os.path.join(MODELS_DIR, "feature_stats.pkl"))
     return model, scaler, stats
 
 
 @st.cache_data
 def load_test_data():
-    return pd.read_csv("../data/transactions_test_features.csv")
+    return pd.read_csv(os.path.join(DATA_DIR, "transactions_test_features.csv"))
 
 
 model, scaler, stats = load_artifacts()
@@ -141,7 +158,7 @@ with tab3:
     st.subheader("Model performance on held-out test set")
     try:
         import json
-        with open("../outputs/evaluation_results.json") as f:
+        with open(os.path.join(OUTPUTS_DIR, "evaluation_results.json")) as f:
             results = json.load(f)
         for r in results:
             st.markdown(f"**{r['model_name']}**")
@@ -156,7 +173,7 @@ with tab3:
         st.warning("Run `python evaluate.py` first to generate metrics.")
 
     try:
-        importance_df = pd.read_csv("../outputs/feature_importance.csv")
+        importance_df = pd.read_csv(os.path.join(OUTPUTS_DIR, "feature_importance.csv"))
         st.subheader("Global feature importance")
         st.bar_chart(importance_df.set_index("feature")["importance_mean"])
     except FileNotFoundError:
