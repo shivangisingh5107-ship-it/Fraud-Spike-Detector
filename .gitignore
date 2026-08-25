@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+*.egg-info/
+
+# Data (keep small samples in repo, but don't bloat with large generated files if you regenerate)
+# Comment this out if you want to commit the CSVs for reproducibility
+# data/*.csv
+
+# Models
+models/*.pt
+models/*.pkl
+
+# OS
+.DS_Store
