@@ -1,0 +1,26 @@
+[
+  {
+    "model_name": "Baseline (Logistic Regression)",
+    "precision": 0.8653198653198653,
+    "recall": 1.0,
+    "f1": 0.927797833935018,
+    "true_positives": 257,
+    "false_positives": 40,
+    "true_negatives": 1767,
+    "false_negatives": 0,
+    "false_positive_rate_pct": 2.21,
+    "estimated_friction_cost_inr": 600
+  },
+  {
+    "model_name": "Main Model (MLP Neural Network)",
+    "precision": 0.9770114942528736,
+    "recall": 0.9922178988326849,
+    "f1": 0.9845559845559846,
+    "true_positives": 255,
+    "false_positives": 6,
+    "true_negatives": 1801,
+    "false_negatives": 2,
+    "false_positive_rate_pct": 0.33,
+    "estimated_friction_cost_inr": 90
+  }
+]

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+*.egg-info/
+
+# Data (keep small samples in repo, but don't bloat with large generated files if you regenerate)
+# Comment this out if you want to commit the CSVs for reproducibility
+# data/*.csv
+
+# Models -- NOTE: DEPLOYMENT.md recommends committing models/*.pkl and
+# data/*.csv directly so a fresh clone / Streamlit Cloud deploy doesn't
+# need to retrain on startup. Only large non-sklearn checkpoints (e.g. a
+# future PyTorch .pt) are excluded here.
+models/*.pt
+
+# Secrets -- never commit a real API key
+.env
+.streamlit/secrets.toml
+
+# OS
+.DS_Store
